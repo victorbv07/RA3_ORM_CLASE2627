@@ -1,0 +1,12 @@
+# Compilación de Maven
+target/
+
+# Configuración local de VS Code
+.vscode/
+
+# Ficheros de log
+*.log
+
+# Base de datos H2 generada en ejecución
+datos/
+*.db

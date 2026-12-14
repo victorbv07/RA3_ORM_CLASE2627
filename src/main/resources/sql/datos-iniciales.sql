@@ -1,0 +1,1 @@
+INSERT INTO alumnos (nombre, email) VALUES('Paquito', 'paquito@educa.madrid.org')

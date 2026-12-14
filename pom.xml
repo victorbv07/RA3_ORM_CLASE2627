@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>es.ciudadescolar</groupId>
+	<artifactId>ra3-orm-hibernate0</artifactId>
+	<version>1.0.0</version>
+	<name>RA3_orm_2627</name>
+	<description>Ejercicio de clase ORM curso 2026-2027</description>
+
+	<licenses>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/licenses/MIT</url>
+		</license>
+	</licenses>
+
+	<developers>
+		<developer>
+			<id>victorbv07</id>
+			<name>Victor Barnaciuc</name>
+			<email>victor.barnaciuc@educa.madrid.org</email>
+		</developer>
+	</developers>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>2.0.19</version>
+		</dependency>
+
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<version>1.6.4</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<version>2.5.252</version>
+			<scope>runtime</scope>
+		</dependency>
+		
+		<!-- Al declarar h2 con alcance runtime: impedimos acceder directamente a las clases
+		del driver en nuestro código Java de la aplicación (vamos a acceder mediante ORM). -->
+		<!-- API estándar de Jakarta Persistence (JPA) -->
+		<dependency>
+			<groupId>jakarta.persistence</groupId>
+			<artifactId>jakarta.persistence-api</artifactId>
+			<version>3.2.0</version>
+		</dependency>
+
+		<!-- JPA estará disponible durante la compilación y la ejecución al no fijar un scope concreto -->
+		<!-- Pool de conexiones HikariCP -->
+		<dependency>
+			<groupId>org.hibernate</groupId>
+			<artifactId>hibernate-hikaricp</artifactId>
+			<version>7.4.17.Final</version>
+			<scope>runtime</scope>
+		</dependency>
+		
+		<!-- Implementación de JPA: Hibernate ORM -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-core</artifactId>
+			<version>7.4.17.Final</version>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Al declarar Hibernate con alcance runtime:
+				- JPA estará disponible durante la compilación y la ejecución.
+				- Hibernate SOLO estará disponible durante la ejecución (y las pruebas).
+				- No permitimos importar y utilizar clases de Hibernate durante la compilación explícitamente
+				De esta manera, obligamos a trabajar con la API estándar.
+		-->
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.15.0</version>
+				<configuration>
+					<release>21</release>
+					<encoding>UTF-8</encoding>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>3.5.0</version>
+				<configuration>
+					<encoding>UTF-8</encoding>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

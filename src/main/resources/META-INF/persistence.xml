@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+	version="3.2">
+	<persistence-unit name="PersistenciaInstituto" transaction-type="RESOURCE_LOCAL">
+		<!--
+		En JPA solo hay dos valores válidos:
+			RESOURCE_LOCAL:  Nuestra aplicación gestiona las transacciones (mediante EntityTransaction)
+			JTA: es el contenedor o servidor quien las gestiona. No podríamos manipular programáticamente transacciones. Delegaríamos usando anotación: @Transactional
+		-->
+
+
+		<!--
+		Aquí debemos indicar las clases a persistir que dispondrán de las correspondientes
+		anotaciones JPA
+		-->
+		<class>es.ciudadescolar.instituto.Alumno</class>
+
+		<properties>
+			<!-- Indicamos qué proveedor JPA vamos a utilizar: hibernate -->
+			<property name="jakarta.persistence.provider" value="org.hibernate.jpa.HibernatePersistenceProvider" />
+
+			<property name="hibernate.format_sql" value="true" />
+			<!--
+			El SQL generado se mostrará con saltos de línea y sangría para que sea más fácil de
+			leer.
+			-->
+
+			<property name="hibernate.highlight_sql" value="true" />
+			<!--  el SQL generado se mostrará en colores por consola. -->
+
+			<!--
+			El aislamiento para las transacciones lo decide el SGBD o el pool, JPA solo gestiona transacciones lógicas
+			no existe una property de JPA para fijar nivel de aislamiento. Sí que existe en Hibernate pero no la usaremos:
+			<property name="hibernate.hikari.transactionIsolation" value="TRANSACTION_REPEATABLE_READ"/>
+			ó sin hacerlo vía pool:
+			<property name="hibernate.connection.isolation" value="TRANSACTION_REPEATABLE_READ"/>
+			
+			Nivel de aislamiento considerado para las transacciones:
+				1: TRANSACTION_READ_UNCOMMITTED
+				2: TRANSACTION_READ_COMMITTED (valor predeterminado en MySQL)
+				4: TRANSACTION_REPEATABLE_READ (nivel predeterminado de MySQL InnoDB)
+				8: TRANSACTION_SERIALIZABLE
+			-->
+
+			<!--
+			En Hibernate 7 no es necesario especificar ya el dialecto de SGBDs pues lo detecta automáticamente
+			no existe una property de JPA para fijar explicitamente el dialecto. Sí que existe en hibernate pero no la usaremos.
+			<property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect" />
+			-->
+
+			<!-- Pool de conexiones (HikariCP) -->
+			<property name="hibernate.hikari.poolName" value="HibernateHikariPool" />
+
+			<!--  Número mínimo de conexiones ociosas en el pool -->
+			<property name="hibernate.hikari.minimumIdle" value="2" />
+
+			<!--  Número máximo de conexiones simultaneas en el pool -->
+			<property name="hibernate.hikari.maximumPoolSize" value="5" />
+
+			<!--  Tiempo máximo de inactividad (en milisegundos) antes de que una conexión sea eliminada -->
+			<property name="hibernate.hikari.idleTimeout" value="30000" />
+
+			<!--  Tiempo máximo de validación (en milisegundos)-->
+			<property name="hibernate.hikari.validationTimeout" value="5000" />
+
+			<!--  Se activa la generación de estadísticas detalladas sobre el rendimiento de las operaciones. Penaliza rendimiento -->
+			<property name="hibernate.generate_statistics" value="true" />
+
+
+			<!--
+			Dependiendo del SGBD que queramos usar:
+			
+			En todos los casos, debemos añadir la dependencia correspondiente al pom.xml del proyecto
+			
+			1º) BD H2 muy útil para entornos de desarrollo:
+				
+				Tiene 3 opciones (BD en memoria, BD en fichero o BD en servidor)
+				
+					URL JDBC						Modalidad
+					jdbc:h2:mem:crm					Base de datos en memoria RAM.
+					jdbc:h2:./crm					Base de datos persistente en fichero local.
+					jdbc:h2:tcp://localhost/~/crm	Conexión a un servidor H2.
+				
+
+				H2 en modo embebido (opciones 1 y 2) crea automáticamente la base de datos si no existe
+
+				<property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+								
+				- Ejemplo 1: H2 en memoria (bd transitoria)
+			-->
+
+			<!-- <property name="jakarta.persistence.jdbc.url"  value="jdbc:h2:mem:instituto;DB_CLOSE_DELAY=-1"/> -->
+			
+			<!--
+			Ejemplo 2: H2 en fichero (persistencia en disco - fichero con extensión .mv.db)
+			-->
+
+			<property name="jakarta.persistence.jdbc.url"  value="jdbc:h2:./datos/instituto;AUTO_SERVER=TRUE"/>
+
+			<!--
+			- No veremos H2 en servidor porque para eso, mejor usar MySQL o PostgreSQL o mariaDB
+			
+			Las credenciales de H2 por defecto de usuario administrador (jamás en entorno de producción):
+			-->
+			<property name="jakarta.persistence.jdbc.user" value="sa"/>
+			<property name="jakarta.persistence.jdbc.password" value=""/>
+			
+				
+				
+			<!--
+			Con H2 vamos a habilitar que sea el ORM quien cree la BD y las tablas a partir de las anotaciones JPA de las clases.
+			Esto jamás lo haríamos en producción
+			Haremos que al inicio se borre la BD y se recree para que cada ejecución tenga su BD intacta
+			las opciones posibles en JPA 3.2 son:
+						Valor			Comportamiento
+						none			No realiza ninguna acción sobre la estructura de la BD. Valor por defecto.
+						create			Crea las tablas y demás elementos sin eliminar previamente los existentes.
+						drop			Elimina las tablas y demás elementos definidos en el mapeo.
+						drop-and-create	Elimina los elementos existentes y los vuelve a crear. Se pierden sus datos.
+						validate		Comprueba que la estructura de la BD se corresponde con el mapeo de las entidades, sin modificarla.
+			-->
+			<property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create" />
+
+			<!-- Para que ORM genere las tablas a partir del mapeo de las entidades -->
+			<!--
+			Las opciones posibles en JPA 3.2 son:
+						Valor					Comportamiento
+						metadata				Genera el DDL a partir del mapeo de las entidades: anotaciones JPA o XML.
+						script					Utiliza un script SQL externo para crear la estructura.
+						metadata-then-script	Primero genera la estructura a partir del mapeo y después ejecuta el script SQL.
+						script-then-metadata	Primero ejecuta el script SQL y después genera la estructura a partir del mapeo.
+			-->
+			<property name="jakarta.persistence.schema-generation.create-source" value="metadata" />
+
+			<!-- Si queremos que se haga una carga de datos iniciales en las tablas -->
+			<property name="jakarta.persistence.sql-load-script-source" value="sql/datos-iniciales.sql" />
+
+			<!--
+			2º) BD en servidor mariaDB debemos añadir la
+			dependencia correspondiente según el SGBD considerado
+			<property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver" />
+			<property name="jakarta.persistence.jdbc.url" value="jdbc:mariadb://localhost:3307/crm" />
+			<property name="jakarta.persistence.jdbc.user" value="root" />
+			<property name="jakarta.persistence.jdbc.password" value="" /> 3º) BD en servidor MySQL
+			<property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver" />
+			<property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/crm" />
+			<property name="jakarta.persistence.jdbc.user" value="root" />
+			<property name="jakarta.persistence.jdbc.password" value="Root2627" />
+			-->
+		</properties>
+	</persistence-unit>
+</persistence>
